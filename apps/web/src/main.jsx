@@ -2,8 +2,10 @@ import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
 import CameraTest from './CameraTest.jsx';
+import CommunicationHome from './CommunicationHome';
 const AvatarTest = lazy(() => import('./AvatarTest.jsx'));
 const VideoCall = lazy(() => import('./VideoCall.jsx'));
+const ConversionLab = lazy(() => import('./ConversionLab'));
 
 async function api(path, options) {
   const response = await fetch('/v1' + path, options);
@@ -182,9 +184,11 @@ function App() {
 }
 
 const selectedTest = new URLSearchParams(location.search);
-let page = <App />;
+let page = <CommunicationHome />;
+if (selectedTest.has('rooms') || selectedTest.has('invite') || selectedTest.has('demo')) page = <App />;
 if (selectedTest.has('camera')) page = <CameraTest />;
 if (selectedTest.has('avatar') || selectedTest.has('custom')) page = <AvatarTest />;
+if (['voice-to-sign', 'sign-to-voice'].includes(selectedTest.get('mode'))) page = <ConversionLab initialMode={selectedTest.get('mode')} />;
 if (selectedTest.has('call')) page = <VideoCall />;
 createRoot(document.getElementById('root')).render(<Suspense fallback={<main role="status">Loading player...</main>}>{page}</Suspense>);
 

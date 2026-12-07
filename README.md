@@ -2,6 +2,18 @@
 
 A reproducible academic evaluation baseline for the existing ISL video-call prototype.
 
+## Voice and signing preview
+
+The working preview adds a communication-mode selector at /. Choose Voice → Sign or Sign → Voice, or open a video call and select a mode inside it. These changes are a prototype beyond the accepted Milestone 1 baseline; they do not complete room unification, sign-recognition measurement, or the original replacement-avatar work.
+
+Voice → Sign uses the browser's speech API after explicit consent. Review the captured caption, then select Sign (or Send and sign in a call). English text uses the existing SignPlug path. Hindi supports exact matches against the 30 draft phrase labels; matched English labels are shown for review. Unmatched Hindi remains caption-only. Neither the phrase mapping nor the rendered signs are validated ISL.
+
+Sign → Voice suggests isolated A–Z / 0–9 characters. Add suggestions to a message, edit it, and explicitly confirm speech. The classifier and its thresholds are unchanged, including the known overconfidence limitation. Whole-sign/sentence recognition is not implemented. In calls, confirmed text reaches the other participant, who can opt into read-aloud. Browser-installed voices determine available spoken languages; remote voices need a separate consent checkbox.
+
+The preview starts no microphone/camera capture automatically. Browser speech recognition may send audio to its provider. Hand tracking runs in the browser and landmarks go to the Python classifier. The application does not record call media. SignPlug receives submitted text and supplies rig/rest/motion data under the research limitations in the asset inventory.
+
+For a temporary public HTTPS URL, install the official [Cloudflare cloudflared client](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/downloads/) and run npm run preview:public. The helper requires the two local model bundles, builds the frontend, starts only api.call_main on loopback, and starts a Cloudflare Quick Tunnel. It does not expose the account API or a development database. The URL works while the process/computer remain running; Ctrl+C stops both owned services. Cloudflare Quick Tunnels are for testing, not permanent hosting.
+
 This public repository contains source and license notices. Local ML weight bundles and restricted SignPlug/SMPL-X-derived rig or motion data are excluded from Git and Docker images. Public visibility does not grant a commercial license to third-party components. See [the asset inventory](docs/asset-licenses.md) and [local research asset setup](models/README.md).
 
 ## Baseline decisions and scope
@@ -13,7 +25,7 @@ This public repository contains source and license notices. Local ML weight bund
 - This milestone establishes installation, configuration, vocabulary metadata, typography, and test workflows. Live speech recognition and language-specific speech/caption controls belong to later milestones.
 - iPhone/Safari, other spoken languages, free-form Hindi/English sentence translation, and commercial release are outside the baseline scope.
 
-The vocabulary is planning metadata read by its validation script. The application uses its existing text-to-SignPlug path. Editing the catalog does not add signing coverage to the running application.
+For the accepted baseline, the vocabulary was planning metadata only. The newer voice preview reads its draft Hindi labels for exact phrase matching and shows the corresponding English label for review before using the existing SignPlug path. Editing a label does not create a sign asset or validate signing coverage.
 
 ## Prerequisites
 
@@ -35,8 +47,9 @@ In PowerShell, npm.cmd can be used wherever the commands below say npm if execut
 | --- | --- | --- |
 | Fresh native install | npm run setup | Creates .venv, installs exact Python dependencies including CPU recognition, runs both npm ci installs, builds the frontend required by the existing call server, and installs pinned Playwright Chromium. |
 | Development | npm run dev | Migrates the development database and starts two FastAPI applications plus two Vite development servers with HTTP/WebSocket proxies. |
-| Tests | npm test | Checks vocabulary metadata, builds the frontend, and runs the seven existing Python tests. |
-| Browser checks | npm run test:e2e | Starts isolated backends and Vite servers on temporary ports, runs all seven browser checks, and shuts those servers down. |
+| Tests | npm test | Checks vocabulary metadata, builds the frontend, and runs the eleven Python tests. |
+| Browser checks | npm run test:e2e | Starts isolated backends and Vite servers on temporary ports, runs all eight browser checks, and shuts those servers down. |
+| Public preview | npm run preview:public | Builds and serves the communication preview behind a temporary HTTPS tunnel using a locally installed cloudflared client. |
 | Docker | npm run docker | Creates local environment settings if needed and runs docker compose up --build for PostgreSQL, the account/recognition app, and the call app. |
 
 A focused two-browser call check is available through npm run test:e2e:call. Vocabulary-only validation is available through npm run validate:vocabulary. A production frontend build is available through npm run build.
@@ -57,7 +70,10 @@ After npm run dev has started all services, open the following URLs.
 
 | Feature | URL |
 | --- | --- |
-| Accounts and database-backed room admission | http://localhost:5173/ |
+| Communication-mode selector | http://localhost:5174/ |
+| Accounts and database-backed room admission | http://localhost:5173/?rooms=1 |
+| Voice → Sign preview | http://localhost:5174/?mode=voice-to-sign |
+| Sign → Voice preview | http://localhost:5174/?mode=sign-to-voice |
 | Account-free local room demo | http://localhost:5173/?demo=1 |
 | Webcam preview | http://localhost:5173/?camera=1 |
 | Experimental alphabet/digit recognition | http://localhost:5173/?camera=1&recognize=1 |
@@ -67,15 +83,17 @@ After npm run dev has started all services, open the following URLs.
 
 Use localhost in the browser URLs as shown, because origin checks use the complete browser origin. The Vite accounts profile proxies /v1 to port 8000. The calls profile proxies /v1, including WebSocket upgrades, to port 8020. This reproduces the two existing application entry points.
 
+Use the calls profile on port 5174 for the new conversion modes. Their temporary research tickets come from the call server. The separate accounts API does not implement those ticket endpoints; its account/room interface remains available through /?rooms=1. Room unification is still pending.
+
 The API processes watch api/ for changes, and Vite updates the frontend during editing. Ctrl+C stops the managed development processes. Ports 8000, 8020, 5173, and 5174 must be available.
 
 To test a call, select Start call and allow camera and microphone access. Copy the invitation into a second browser profile or device, then select Join call. Type a message and select Send and sign. Both participants receive the typed caption and signing sequence. Physical devices accessing the camera across a network need a secure HTTPS origin.
 
 ## Tests and browser checks
 
-The Python suite contains four account/room tests and three call/signaling tests. Its default database is a fresh temporary SQLite file. TEST_DATABASE_URL can select a disposable PostgreSQL test database. The tests create schema and records in that database.
+The Python suite contains the seven baseline account/room/call tests and four preview tests covering authorization, recognition access/limits, shared REST/WebSocket translation limits, and confirmed messages. Its default database is a fresh temporary SQLite file. TEST_DATABASE_URL can select a disposable PostgreSQL test database. The tests create schema and records in that database.
 
-The project-owned browser checks are in e2e/. They preserve the earlier checks for registration, guest admission, the local demo, webcam start/stop, hand-tracker initialization, standalone avatar playback, and two-person calls. They also check the bundled Devanagari font.
+The project-owned browser checks are in e2e/. They preserve the earlier checks and add communication-mode, consent, caption, Hindi fallback, confirmation, TTS, and cleanup checks. Speech recognition, speech synthesis, and candidate suggestions in the new UI checks use deterministic fixtures. They do not verify a real browser speech provider, physical microphone, actual spoken output, or signing accuracy.
 
 The call check verifies received audio packets and decoded video on both peers, captions and signing progress on both screens, microphone/camera toggles, reconnection, third-participant rejection, mobile layout, and ended media tracks.
 
@@ -95,7 +113,7 @@ The validator checks unique meaning/sign IDs, non-empty English/Hindi labels, UT
 
 Run npm run validate:vocabulary after editing. A different file can be checked with npm run validate:vocabulary -- path/to/vocabulary.json. The count is editable.
 
-Noto Sans Devanagari Variable 5.3.2 is bundled through the pinned Fontsource package under its OFL-1.1 license. The license is included in apps/web/public/fonts/NotoSansDevanagari-LICENSE.txt. The Devanagari subset is served by the app. The CSS uses its Unicode range for Hindi text while English uses the existing system typography. Browser checks load the local font and render a Hindi sample. The catalog is read by development tools.
+Noto Sans Devanagari Variable 5.3.2 is bundled through the pinned Fontsource package under its OFL-1.1 license. The license is included in apps/web/public/fonts/NotoSansDevanagari-LICENSE.txt. The Devanagari subset is served by the app. The CSS uses its Unicode range for Hindi text while English uses the existing system typography. Browser checks load the local font and render a Hindi sample. The catalog is read by development tools and the draft phrase-matching preview.
 
 ## Docker
 
@@ -138,6 +156,8 @@ The npm helpers load optional repository-root .env settings and then apply the w
 | E2E_PYTHON | Project .venv interpreter | Optional interpreter override for browser checks. |
 | E2E_BROWSER_CHANNEL | Empty for pinned Playwright Chromium | Optional installed chrome or msedge channel. |
 | E2E_HEADED | Empty for headless execution | Set 1 to show browser windows. Media remains synthetic. |
+| CLOUDFLARED_BIN | cloudflared on PATH | Optional path to the official cloudflared executable for the public preview. |
+| PUBLIC_PREVIEW_PORT | 8030 | Loopback port used by the isolated public preview backend. |
 
 The e2e harness overrides its database URL, origin, upstream ports, demo flags, and TURN settings to isolate its checks. npm supplies its own npm_execpath automatically. Python/Node process and installer variables follow their toolchain defaults.
 

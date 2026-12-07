@@ -80,7 +80,7 @@ export default function CameraTest() {
       <section className="intro">
         <a href="/">Back to conversation rooms</a>
         <h1>{recognizeSigns ? 'ISL recognition test' : 'Webcam test'}</h1>
-        <p>The video stays in this browser.</p>
+        <p>{recognizeSigns ? 'Video stays in this browser. Hand landmarks are sent to this server for experimental recognition.' : 'The video stays in this browser.'}</p>
         {recognizeSigns
           ? <p>Try one ISL letter or digit at a time. Keep both hands visible for two-handed signs.</p>
           : <a href="/?camera=1&amp;recognize=1">Test ISL recognition</a>}

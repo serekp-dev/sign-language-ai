@@ -166,6 +166,7 @@ export function openCall(seat, stream, callbacks) {
   connect();
   return {
     sendText(text) { return send({ type: 'text', text }); },
+    sendConfirmed(text, language) { return send({ type: 'confirmed_text', text, language }); },
     reconnect() { socket?.close(); },
     close,
   };

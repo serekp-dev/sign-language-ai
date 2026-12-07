@@ -14,7 +14,7 @@ async function freePort() {
   return port;
 }
 
-const available = ['accounts', 'demo', 'camera', 'recognition', 'font', 'avatar', 'call'];
+const available = ['accounts', 'demo', 'camera', 'recognition', 'font', 'avatar', 'call', 'communication'];
 const requested = process.argv.slice(2);
 const selected = requested.length ? requested : available;
 const children = [];

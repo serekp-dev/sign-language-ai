@@ -1,5 +1,6 @@
 const { launch, artifact, callBase } = require('./browser.cjs');
 const assert = require('node:assert/strict');
+const { installSpeechMocks } = require('./speech-fixtures.cjs');
 
 (async () => {
   const base = callBase;
@@ -11,6 +12,7 @@ const assert = require('node:assert/strict');
     const host = await firstContext.newPage();
     const guest = await secondContext.newPage();
     for (const page of [host,guest]) {
+      await page.addInitScript(installSpeechMocks);
       page.on('pageerror', error => errors.push(error.message));
       await page.addInitScript(() => {
         window.testPeers=[];
@@ -65,6 +67,14 @@ const assert = require('node:assert/strict');
     await host.waitForFunction(()=>window.testPeers.length>1 && window.testPeers.at(-1).connectionState==='connected',{},{timeout:30000});
     await guest.waitForFunction(()=>window.testPeers.length>1 && window.testPeers.at(-1).connectionState==='connected',{},{timeout:30000});
     console.log('Signalling reconnection recovered the two video streams.');
+    await guest.getByRole('checkbox', {name:'Read incoming confirmed replies aloud'}).check();
+    await host.getByLabel('Communication mode',{exact:true}).selectOption('sign-to-voice');
+    await host.getByLabel('Confirmed message').fill('HELLO');
+    await host.getByRole('button',{name:'Confirm, speak and send',exact:true}).click();
+    await guest.waitForFunction(()=>window.spokenTexts.some(value=>value.text==='HELLO'));
+    assert((await guest.locator('.call-captions').textContent()).includes('HELLO'));
+    assert.equal(await guest.evaluate(()=>window.spokenTexts.filter(value=>value.text==='HELLO').length),1);
+    console.log('Confirmed sign/text reply reached the other participant and was read aloud once after receiver opt-in (voice fixture).');
     await guest.setViewportSize({width:390,height:844});
     await guest.waitForTimeout(100);
     assert(await guest.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));

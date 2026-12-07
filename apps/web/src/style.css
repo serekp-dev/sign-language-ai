@@ -46,6 +46,48 @@ button:disabled { opacity: 0.65; cursor: wait; }
 .webcam { display: block; width: 100%; aspect-ratio: 4 / 3; background: #172c27; border-radius: 0.75rem; margin-bottom: 0.75rem; object-fit: contain; transform: scaleX(-1); }
 a { color: #194e3e; }
 
+select, textarea { width: 100%; min-height: 44px; padding: 0.6rem 0.7rem; border: 1px solid #808d85; border-radius: 0.55rem; color: inherit; background: white; font: inherit; }
+.communication-home { max-width: 76rem; padding-top: clamp(2.5rem, 7vw, 6rem); }
+.communication-home h1 { max-width: 58rem; font-size: clamp(2.8rem, 6.5vw, 5.8rem); }
+.home-lead { margin: 1.3rem 0 2.4rem; font-size: 1.15rem; max-width: 42rem; }
+.mode-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.mode-card { display: flex; flex-direction: column; gap: 0.6rem; min-height: 285px; padding: clamp(1.5rem, 4vw, 2.3rem); border: 1px solid #bdc9c0; background: #fff; border-radius: 1.3rem; text-decoration: none; transition: transform .16s, box-shadow .16s; }
+.mode-card:hover { transform: translateY(-3px); box-shadow: 0 12px 32px #173b2c12; }
+.mode-card h2 { font-size: clamp(1.7rem, 3vw, 2.4rem); margin: 0.4rem 0; }
+.mode-card p { flex: 1; max-width: 29rem; }
+.mode-card strong { display: flex; justify-content: space-between; gap: 1rem; }
+.mode-card:nth-child(2) { background: #eaf1ed; }
+.mode-icon { font-size: 0.8rem; font-weight: 750; letter-spacing: 0.1em; opacity: .7; }
+.call-entry { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 1.3rem 1.6rem; margin-top: 1.25rem; border-radius: 1rem; background: #194e3e; color: white; text-decoration: none; }
+.call-entry > span:last-child { font-size: 1.7rem; }
+.mode-select { width: min(20rem, 60%); font-size: 0.85rem; }
+.check-label { display: flex; align-items: flex-start; gap: 0.7rem; font-size: 0.9rem; font-weight: 500; line-height: 1.5; margin: 1rem 0; }
+.check-label input { width: 20px; height: 20px; min-height: 20px; flex: 0 0 20px; margin-top: 0.15rem; accent-color: #194e3e; }
+.consent-card { max-width: 46rem; }
+.speech-capture { display: grid; gap: 0.75rem; padding-bottom: 1.3rem; margin-bottom: 1.3rem; border-bottom: 1px solid #dedfd4; }
+.speech-capture .check-label { margin: 0; }
+.speech-status { min-height: 1.5rem; font-size: 0.95rem; }
+.speech-output { display: grid; gap: 0.8rem; margin: 1rem 0; }
+.heard-caption { padding: 0.85rem; background: #f2f4ef; border-radius: 0.65rem; overflow-wrap: anywhere; }
+.sign-voice-panel { display: grid; gap: 0.9rem; }
+.sign-voice-panel p, .speech-output p { margin-bottom: 0; }
+.sign-voice-panel .check-label { margin: 0; }
+.suggestion-box { display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap; padding: 0.8rem; background: #eef3ef; border-radius: 0.7rem; }
+.suggestion-box > span { font-size: 0.85rem; }
+.suggestion-box strong { font-size: 2rem; margin-right: auto; }
+.framing-preview { position: relative; }
+.framing-guide { position: absolute; inset: 9% 12%; border: 2px dashed #fff9; border-radius: 28% 28% 10% 10%; pointer-events: none; }
+.preview-error { max-width: 60rem; margin: 1rem auto; }
+.signing-controls > label:first-child { margin-bottom: 1rem; }
+@media (max-width: 38rem) {
+  .mode-cards { grid-template-columns: 1fr; }
+  .mode-card { min-height: 245px; }
+  .header { gap: 1rem; padding-inline: 1rem; }
+  .mode-select { font-size: 0.75rem; }
+  .mode-select select { font-size: 0.85rem; }
+}
+@media (prefers-reduced-motion: reduce) { .mode-card { transition: none; } .mode-card:hover { transform: none; } }
+
 
 .test-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
 

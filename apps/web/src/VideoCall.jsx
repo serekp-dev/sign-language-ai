@@ -2,6 +2,10 @@ import React, { useEffect, useRef, useState } from 'react';
 import { openCall } from './callConnection';
 import { setSigningCredential } from './cuteSigner';
 import SigningAvatar from './SigningAvatar';
+import { SpeechCapture, SpeechOutputControls, useSpeechVoice } from './SpeechControls';
+import SignVoicePanel from './SignVoicePanel';
+import { prepareSpeechText } from './speechPhrases';
+import vocabulary from '../../../content/vocabulary.json';
 
 async function callApi(path, body) {
   const response = await fetch('/v1/calls/' + path, {
@@ -39,6 +43,14 @@ export default function VideoCall() {
   const [incoming, setIncoming] = useState(null);
   const [translating, setTranslating] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [communicationMode, setCommunicationMode] = useState('text-to-sign');
+  const [speechNotice, setSpeechNotice] = useState('');
+  const [readAloud, setReadAloud] = useState(false);
+  const [spokenLanguage, setSpokenLanguage] = useState('en-IN');
+  const incomingVoice = useSpeechVoice(spokenLanguage);
+  const readAloudState = useRef(null);
+  readAloudState.current = { enabled: readAloud, voice: incomingVoice };
+  const spokenMessages = useRef(new Set());
 
   function finish(message = 'Call ended.') {
     connection.current?.close();
@@ -46,6 +58,7 @@ export default function VideoCall() {
     capture.current?.getTracks().forEach(track => track.stop());
     capture.current = null;
     setSigningCredential('');
+    incomingVoice.stop();
     setSeat(null);
     setRemote(null);
     setCaption(null);
@@ -77,7 +90,15 @@ export default function VideoCall() {
       onError: setError,
       onEnded: message => finish(message || 'The other participant ended the call.'),
       onEvent: message => {
-        if (message.type === 'caption') setCaption(message);
+        if (message.type === 'caption') {
+          setCaption(message);
+          if (message.confirmed && message.from !== seat.role && readAloudState.current.enabled
+              && !spokenMessages.current.has(message.message_id)) {
+            spokenMessages.current.add(message.message_id);
+            if (spokenMessages.current.size > 200) spokenMessages.current.delete(spokenMessages.current.values().next().value);
+            readAloudState.current.voice.speak(message.text, message.language);
+          }
+        }
         if (message.type === 'sequence') setIncoming(message);
         if (message.type === 'translating') setTranslating(message.active);
         if (message.type === 'error') { setError(message.message); setTranslating(false); }
@@ -204,11 +225,33 @@ export default function VideoCall() {
         </div>
         <div className="call-bottom">
           <section className="card signing-controls">
+            <label>Communication mode<select aria-label="Communication mode" value={communicationMode} onChange={event => setCommunicationMode(event.target.value)}>
+              <option value="text-to-sign">Text → Sign</option>
+              <option value="voice-to-sign">Voice → Sign</option>
+              <option value="sign-to-voice">Sign → Voice</option>
+            </select></label>
+            {communicationMode === 'voice-to-sign' && <SpeechCapture enabled={mic && !incomingVoice.speaking} onFinal={(value, language) => {
+              const result = prepareSpeechText(value, language, vocabulary.entries);
+              setText(result.text);
+              setSpeechNotice(result.kind === 'caption-only'
+                ? 'Hindi caption: ' + value + '. No draft phrase match. Type an English message to sign.'
+                : result.kind === 'draft-phrase'
+                  ? 'Draft Hindi phrase matched. Review the English message before sending.'
+                  : 'Voice captured. Review the message, then select Send and sign.');
+            }} />}
+            {speechNotice && communicationMode === 'voice-to-sign' && <p className="notice" role="status">{speechNotice}</p>}
+            {communicationMode === 'sign-to-voice' ? <SignVoicePanel videoRef={localVideo} enabled={camera} ticket={seat.ticket}
+              onConfirm={({ text: confirmed, language }) => connection.current?.sendConfirmed(confirmed, language) || false} /> : <>
             <form onSubmit={sign}>
               <label>Message to sign<input value={text} onChange={event => setText(event.target.value)} required maxLength={300} /></label>
               <button disabled={!ready || translating || !text.trim()}>{translating ? 'Preparing signs...' : 'Send and sign'}</button>
             </form>
             <p className="detail">Both participants receive the typed caption and avatar motion. Typed text is sent to SignPlug. The call media is streamed between participants.</p>
+            </>}
+            <label className="check-label"><input type="checkbox" checked={readAloud} onChange={event => {
+              setReadAloud(event.target.checked); if (!event.target.checked) incomingVoice.stop();
+            }} />Read incoming confirmed replies aloud</label>
+            {readAloud && <SpeechOutputControls language={spokenLanguage} setLanguage={setSpokenLanguage} voice={incomingVoice} />}
           </section>
           <section className="card call-invite">
             <label>Share this invitation<input readOnly value={link} onFocus={event => event.target.select()} /></label>

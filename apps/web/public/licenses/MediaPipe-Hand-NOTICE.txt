@@ -1,0 +1,13 @@
+MediaPipe Hand Landmarker / Hand Tracking
+Developed by Google. Licensed under the Apache License, Version 2.0.
+
+Official model source (float16, version 1):
+https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task
+SHA-256: fbc2a30080c3c557093b5ddfc334698132eb341044ccee322ccf8bcf3607cde1
+Official download hash matched the local artifact on 2026-12-07.
+
+Google model card, including license and limitations:
+https://storage.googleapis.com/mediapipe-assets/Model%20Card%20Hand%20Tracking%20%28Lite_Full%29%20with%20Fairness%20Oct%202021.pdf
+
+The model is used for experimental hand landmark tracking. It is not a validated
+ISL recognizer. See MediaPipe-APACHE-2.0.txt for the retained license text.

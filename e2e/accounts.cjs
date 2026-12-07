@@ -6,7 +6,7 @@ const assert = require('node:assert/strict');
   try {
     const host = await browser.newPage();
     const guest = await browser.newPage({ viewport: { width: 390, height: 844 } });
-    const url = accountBase;
+    const url = accountBase + '/?rooms=1';
     async function register(page, address) {
       await page.getByRole('button', {name: 'Create an account'}).click();
       await page.getByLabel('Email').fill(address);

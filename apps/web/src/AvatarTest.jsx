@@ -1,7 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createCuteSigner, signingRequest } from './cuteSigner';
+import { SpeechCapture } from './SpeechControls';
+import { prepareSpeechText } from './speechPhrases';
+import vocabulary from '../../../content/vocabulary.json';
 
-export default function AvatarTest() {
+export default function AvatarTest({ speechMode = false }) {
   const holder = useRef(null);
   const player = useRef(null);
   const active = useRef(true);
@@ -9,6 +12,9 @@ export default function AvatarTest() {
   const [error, setError] = useState('');
   const [sentence, setSentence] = useState('He wants to eat now.');
   const [busy, setBusy] = useState(false);
+  const [heard, setHeard] = useState('');
+  const [heardLanguage, setHeardLanguage] = useState('en-IN');
+  const [speechNotice, setSpeechNotice] = useState('');
   const [gloss, setGloss] = useState('');
   const [fingerspelled, setFingerspelled] = useState('');
   const [attempt, setAttempt] = useState(0);
@@ -53,18 +59,31 @@ export default function AvatarTest() {
     }
   }
 
+  function acceptSpeech(value, language) {
+    const result = prepareSpeechText(value, language, vocabulary.entries);
+    setHeard(value); setHeardLanguage(language); setSentence(result.text);
+    setSpeechNotice(result.kind === 'draft-phrase'
+      ? 'Matched a draft Hindi phrase. Review the English message before signing; this mapping is not validated ISL.'
+      : result.kind === 'caption-only'
+        ? 'This Hindi phrase has captions only. Type an English message below to request signs.'
+        : 'Review the captured message, then select Sign.');
+  }
+
   return (
     <main>
       <section className="intro">
-        <a href="/?demo=1">Back to conversation rooms</a>
-        <h1>Your signing buddy</h1>
-        <p>Type a sentence and watch the avatar sign.</p>
+        <a href={speechMode ? '/' : '/?demo=1'}>{speechMode ? 'Back to communication modes' : 'Back to conversation rooms'}</a>
+        <h1>{speechMode ? 'Voice to sign.' : 'Your signing buddy'}</h1>
+        <p>{speechMode ? 'Speak a short phrase, review it, then play the avatar.' : 'Type a sentence and watch the avatar sign.'}</p>
       </section>
       {error && <p className="notice error" role="alert">{error}</p>}
       <div className="signer-layout">
         <section className="card signing-controls">
+          {speechMode && <SpeechCapture onFinal={acceptSpeech} />}
+          {heard && <p className="heard-caption" lang={heardLanguage}><strong>You said:</strong> {heard}</p>}
+          {speechNotice && <p role="status" className="notice">{speechNotice}</p>}
           <form onSubmit={sign}>
-            <label>Text to sign<textarea value={sentence} onChange={event => setSentence(event.target.value)}
+            <label>Text to sign<textarea aria-label="Text to sign" value={sentence} onChange={event => setSentence(event.target.value)}
               required maxLength={300} rows={4} /></label>
             <button disabled={!ready || busy || !sentence.trim()}>{busy ? 'Preparing signs...' : 'Sign'}</button>
           </form>

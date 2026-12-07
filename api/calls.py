@@ -25,6 +25,7 @@ class Participant:
     token: str = field(default_factory=lambda: secrets.token_urlsafe(32))
     socket: WebSocket | None = None
     translations: deque = field(default_factory=deque)
+    recognitions: deque = field(default_factory=deque)
 
 
 @dataclass
@@ -157,14 +158,15 @@ async def sign_text(room, participant, role, text):
     if not isinstance(text, str) or not 1 <= len(text.strip()) <= 300:
         await send(participant, {"type": "error", "message": "Enter between 1 and 300 characters"})
         return
-    now = time.time()
-    while participant.translations and participant.translations[0] < now - 60:
-        participant.translations.popleft()
-    if room.translating or len(participant.translations) >= 10:
+    if room.translating:
         await send(participant, {"type": "error", "message": "Please wait before sending another translation"})
         return
+    try:
+        reserve_translation(participant)
+    except HTTPException as error:
+        await send(participant, {"type": "error", "message": error.detail})
+        return
     room.translating = True
-    participant.translations.append(now)
     text = text.strip()
     await broadcast(room, {"type": "caption", "text": text, "from": role})
     await broadcast(room, {"type": "translating", "active": True})
@@ -176,6 +178,28 @@ async def sign_text(room, participant, role, text):
     finally:
         room.translating = False
         await broadcast(room, {"type": "translating", "active": False})
+
+
+def reserve_translation(participant):
+    stamp = time.time()
+    while participant.translations and participant.translations[0] < stamp - 60:
+        participant.translations.popleft()
+    if len(participant.translations) >= 10:
+        raise HTTPException(429, "Please wait before sending another translation")
+    participant.translations.append(stamp)
+
+
+async def confirmed_text(room, participant, role, text, language):
+    if not isinstance(text, str) or not 1 <= len(text.strip()) <= 300 or language not in {"en-IN", "hi-IN"}:
+        await send(participant, {"type": "error", "message": "Enter a confirmed message of 1–300 characters and a supported language"})
+        return
+    try:
+        reserve_translation(participant)
+    except HTTPException as error:
+        await send(participant, {"type": "error", "message": error.detail})
+        return
+    await broadcast(room, {"type": "caption", "text": text.strip(), "from": role, "confirmed": True,
+                           "language": language, "message_id": secrets.token_urlsafe(16)})
 
 
 @router.websocket("/rooms/{code}/socket")
@@ -232,6 +256,8 @@ async def signaling(websocket: WebSocket, code: str):
                     await send(peer, {"type": kind, "candidate": candidate})
             elif kind == "text":
                 await sign_text(room, participant, role, message.get("text"))
+            elif kind == "confirmed_text":
+                await confirmed_text(room, participant, role, message.get("text"), message.get("language"))
     except (WebSocketDisconnect, RuntimeError, ValueError):
         pass
     finally:
