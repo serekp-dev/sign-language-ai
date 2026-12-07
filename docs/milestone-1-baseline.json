@@ -1,0 +1,39 @@
+{
+  "python": "3.14.6",
+  "unit_tests": {
+    "passed": 7,
+    "failed": 0,
+    "warning": "Starlette TestClient deprecates its httpx integration"
+  },
+  "two_browser_call": {
+    "passed": true,
+    "media": "synthetic camera/microphone",
+    "checks": [
+      "received audio and video on both peers",
+      "caption and avatar playback on both screens",
+      "mute and video toggles",
+      "signalling reconnection",
+      "third participant rejection",
+      "mobile layout",
+      "media track cleanup"
+    ]
+  },
+  "source_sha256": {
+    "api/calls.py": "69b5e060d9498c52cea1ac78d3613096222bae2f97bb5007fc56bcb07b9887d8",
+    "api/call_main.py": "9364a676761b2d1910ff753510149eee4cc13ef4121a538b8c9ea7a3ce488821",
+    "api/database.py": "ac86381cfba5357fbdb6ea5ba453580c91c63bf813459c33e98e6c8325a4a455",
+    "api/main.py": "b773e6718d5ed80e9880c0d88e73cefc878d1957bb604a50b05a9c42c6f1a981",
+    "api/recognition.py": "6756a8be7641bd9e988bb79e523d89fe0fb875bd37e3b77011c62633106fe0f3",
+    "api/signing.py": "afbb1dd1dd6ae13f5ca393dae0777f727c43a15cd12b64fdd6557207e0843c3e",
+    "apps/web/src/avatarAppearance.js": "7605eaf346d3a98760ef9dced0b70a434b9fdd094c1d801f91fd367272b9a577",
+    "apps/web/src/AvatarTest.jsx": "88a930bf1f68dd2cb74e7e474be5e45e5b6c5ee909744af065dfeec489204af0",
+    "apps/web/src/callConnection.js": "2f64ac96a0708f5ed4023ed1e32ade5021edd30ef9d98cfc35049cd1f16877a8",
+    "apps/web/src/CameraTest.jsx": "287406fde233ac041e1f2606f4b18922068c0f8956186598f0afdec5525f4a87",
+    "apps/web/src/cuteSigner.js": "7e28e5bf198bf6fa658d4fa70aa6905f3d42be259b9bb4bfe3fccdbd8b2fb0c6",
+    "apps/web/src/main.jsx": "e654e3c7c1de7c6ce762de743d812dadba40d83b5b3bd6eeab90c88f04ba2332",
+    "apps/web/src/recognizer.js": "d17aa0a07121834c3f9e92c62bc46e3864be9ba009c03eee9b8b4bd46d70cea0",
+    "apps/web/src/SigningAvatar.jsx": "4733063e906adc9534ff0f4c126cf8b144f2b38c9eb4385652b6cdaa0383cb1b",
+    "apps/web/src/style.css": "2adf1bf3f8904a9e1334197064b54a416b24961aecfb49b582ad4126d974d636",
+    "apps/web/src/VideoCall.jsx": "091f8297a3143b573ae7bcb229b801d35d355bf09df880fa2b83d0436a42b471"
+  }
+}

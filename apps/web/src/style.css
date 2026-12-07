@@ -1,0 +1,108 @@
+@font-face {
+  font-family: 'Noto Sans Devanagari Variable';
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url('@fontsource-variable/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-wght-normal.woff2') format('woff2-variations');
+  unicode-range: U+0900-097F,U+1CD0-1CF4,U+1CF7-1CF9,U+200C-200D,U+20A8,U+20B9,U+20F0,U+25CC,U+A830-A839,U+A8E0-A8FF,U+11B00-11B0A;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: #f6f5ef; color: #172c27; font: 1rem/1.55 'Noto Sans Devanagari Variable', system-ui, sans-serif; }
+.header { min-height: 72px; padding: 0.85rem max(5vw, 1.25rem); display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #dedfd4; }
+.brand { display: inline-flex; gap: 0.65rem; align-items: center; font-size: 1.1rem; font-weight: 750; color: inherit; text-decoration: none; }
+.mark { padding: 0.35rem 0.55rem; border-radius: 0.55rem; background: #194e3e; color: white; font-size: 0.8rem; letter-spacing: 0.05em; }
+main { max-width: 64rem; margin: auto; padding: 3.5rem 1.25rem; }
+.intro { margin-bottom: 2rem; }
+.eyebrow { color: #28634f; font-size: 0.9rem; font-weight: 700; }
+h1 { margin: 0.35rem 0 0.5rem; font: 500 clamp(2.6rem, 7vw, 5.4rem)/1.04 Georgia, 'Noto Sans Devanagari Variable', serif; letter-spacing: -0.055em; }
+h2 { margin: 0 0 0.75rem; font-size: 1.35rem; letter-spacing: -0.02em; }
+p { margin: 0 0 1rem; color: #42564f; }
+.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.card { background: #fff; border: 1px solid #dedfd4; border-radius: 1rem; padding: clamp(1.2rem, 4vw, 2rem); min-width: 0; }
+.account { max-width: 29rem; }
+form { display: grid; gap: 1rem; justify-items: start; }
+label { display: grid; width: 100%; gap: 0.35rem; font-weight: 650; }
+input, button { min-height: 44px; border-radius: 0.55rem; font: inherit; }
+input { width: 100%; padding: 0.45rem 0.65rem; border: 1px solid #808d85; color: inherit; background: white; }
+button { padding: 0.55rem 0.9rem; background: #194e3e; color: white; border: 1px solid transparent; font-weight: 650; cursor: pointer; }
+button:hover { background: #123c30; }
+button:disabled { opacity: 0.65; cursor: wait; }
+.quiet { background: transparent; border-color: #808d85; color: #194e3e; }
+.quiet:hover { background: #e5ede6; }
+.switch, .room { margin-top: 1rem; }
+.invite { display: flex; align-items: end; gap: 0.65rem; }
+.invite button { flex-shrink: 0; }
+.detail { margin: 1rem 0 0; font-size: 0.95rem; }
+.notice { padding: 0.75rem 1rem; background: #e1eee4; border-radius: 0.6rem; }
+.error { background: #f9e4df; color: #832e24; }
+:focus-visible { outline: 3px solid #20715f; outline-offset: 3px; }
+@media (max-width: 38rem) {
+  main { padding-top: 2.25rem; }
+  .grid { grid-template-columns: 1fr; }
+  .invite { align-items: start; flex-direction: column; }
+}
+
+.camera-card { max-width: 44rem; }
+.webcam { display: block; width: 100%; aspect-ratio: 4 / 3; background: #172c27; border-radius: 0.75rem; margin-bottom: 0.75rem; object-fit: contain; transform: scaleX(-1); }
+a { color: #194e3e; }
+
+
+.test-links { display: flex; flex-wrap: wrap; gap: 0.75rem 1.25rem; }
+
+
+.signer-layout { display: grid; grid-template-columns: minmax(15rem, 0.75fr) minmax(0, 1.25fr); gap: 1rem; }
+.signing-controls { align-self: start; }
+.signing-controls textarea { width: 100%; padding: 0.65rem; resize: vertical; border: 1px solid #808d85; border-radius: 0.55rem; font: inherit; color: inherit; }
+.signing-controls a { display: block; margin-top: 1rem; font-size: 0.9rem; }
+.signer-card { padding: 1rem; }
+.cute-signer { position: relative; width: 100%; height: 420px; border-radius: 0.75rem; overflow: hidden; background: #eef2ee; }
+.cute-signer canvas { display: block; width: 100%; height: 100%; }
+.cute-signer:fullscreen { height: 100vh; border-radius: 0; }
+.button-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.signed-gloss { font-size: 0.85rem; color: #59625d; }
+.active-gloss { font-size: 1.15rem; font-weight: 750; min-height: 1.7rem; }
+@media (max-width: 45rem) { .signer-layout { grid-template-columns: 1fr; } .cute-signer { height: 360px; } }
+
+.call-page { max-width: 90rem; padding: 1.5rem; }
+.call-heading { display: flex; justify-content: space-between; align-items: center; gap: 1rem; margin-bottom: 1.25rem; }
+.call-heading h1 { font-size: clamp(2rem, 4vw, 3rem); }
+.connection-state { margin: 0; font-size: 0.9rem; }
+.call-stage { position: relative; min-height: 560px; display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; background: #172c27; border-radius: 1rem; overflow: hidden; }
+.participant { position: relative; background: #263b36; min-width: 0; overflow: hidden; }
+.participant video { width: 100%; height: 100%; position: absolute; inset: 0; object-fit: cover; }
+.local-participant video { transform: scaleX(-1); }
+.camera-hidden { visibility: hidden; }
+.participant-name { position: absolute; bottom: 5rem; right: 0.75rem; padding: 0.25rem 0.6rem; border-radius: 0.4rem; font-size: 0.8rem; background: #142d24cc; color: white; }
+.video-placeholder { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); color: #e0e9e2; font-size: 0.9rem; text-align: center; }
+.call-avatar { position: absolute; top: 0.75rem; left: 0.75rem; width: 250px; padding: 0.5rem; border-radius: 0.8rem; background: #f9faf6; box-shadow: 0 6px 24px #0b201940; z-index: 2; }
+.call-avatar .cute-signer { height: 240px; border-radius: 0.5rem; }
+.call-avatar p[role="status"] { font-size: 0.8rem; margin: 0.3rem 0; }
+.call-avatar .active-gloss { font-size: 0.85rem; min-height: 1.2rem; margin-bottom: 0.25rem; }
+.call-avatar .quiet { font-size: 0.75rem; padding: 0.3rem 0.55rem; min-height: 40px; }
+.call-avatar .detail { font-size: 0.75rem; }
+.call-avatar .cute-signer:fullscreen { width: 100vw; height: 100vh; }
+.signing-progress { display: block; width: 100%; height: 4px; margin-top: 0.4rem; accent-color: #28634f; }
+.call-captions { position: absolute; bottom: 0; left: 0; width: 100%; min-height: 4rem; padding: 1rem 1.25rem; background: #10291feb; color: #fff; z-index: 3; font-size: 1.1rem; }
+.call-captions strong { margin-right: 0.5rem; color: #c3ddcc; font-size: 0.85rem; }
+.call-controls { display: flex; flex-wrap: wrap; gap: 0.6rem; justify-content: center; margin: 1rem 0; }
+.end-call { background: #b64239; }
+.end-call:hover { background: #8c3029; }
+.call-bottom { display: grid; grid-template-columns: 1.25fr 1fr; gap: 1rem; }
+.call-bottom .card { padding: 1.1rem; }
+.call-invite button { margin-top: 0.75rem; }
+@media (max-width: 45rem) {
+  .call-page { padding: 1rem 0.65rem; }
+  .call-heading { display: block; }
+  .call-heading p { margin-top: 0.6rem; }
+  .call-stage { min-height: 570px; display: block; }
+  .remote-participant { position: absolute; inset: 0; }
+  .local-participant { position: absolute; right: 0.5rem; bottom: 5.2rem; width: 120px; height: 150px; z-index: 1; border: 1px solid #9bb3a4; border-radius: 0.5rem; }
+  .local-participant .participant-name { bottom: 0.2rem; right: 0.2rem; font-size: 0.65rem; }
+  .call-avatar { width: 180px; top: 0.5rem; left: 0.5rem; }
+  .call-avatar .cute-signer { height: 190px; }
+  .call-avatar .button-row { gap: 0.2rem; }
+  .call-avatar .quiet { font-size: 0.65rem; padding: 0.2rem 0.25rem; }
+  .call-bottom { grid-template-columns: 1fr; }
+  .call-controls button { font-size: 0.8rem; }
+  .call-captions { font-size: 0.95rem; }
+}

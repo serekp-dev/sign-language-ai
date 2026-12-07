@@ -1,0 +1,17 @@
+**/node_modules
+**/dist
+**/__pycache__
+.git
+.venv
+.env
+.env.*
+*.db
+**/.cache
+**/.pytest_cache
+**/model-cache
+models/cache
+**/recordings
+**/recorded-media
+**/captures
+e2e-artifacts
+

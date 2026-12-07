@@ -1,0 +1,42 @@
+{
+  "synthetic_media": true,
+  "checks": [
+    {
+      "name": "accounts",
+      "status": "passed",
+      "elapsed_ms": 4245
+    },
+    {
+      "name": "demo",
+      "status": "passed",
+      "elapsed_ms": 3821
+    },
+    {
+      "name": "camera",
+      "status": "passed",
+      "elapsed_ms": 1763
+    },
+    {
+      "name": "recognition",
+      "status": "passed",
+      "elapsed_ms": 6196
+    },
+    {
+      "name": "font",
+      "status": "passed",
+      "elapsed_ms": 653
+    },
+    {
+      "name": "avatar",
+      "status": "passed",
+      "elapsed_ms": 10776
+    },
+    {
+      "name": "call",
+      "status": "passed",
+      "elapsed_ms": 14359
+    }
+  ],
+  "node": "24.23.0",
+  "browser": "Playwright Chromium"
+}

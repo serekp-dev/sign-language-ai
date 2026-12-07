@@ -1,0 +1,17 @@
+node_modules/
+dist/
+.venv/
+.env
+.env.*
+!.env.example
+*.db
+__pycache__/
+.pytest_cache/
+.cache/
+model-cache/
+models/cache/
+recordings/
+recorded-media/
+captures/
+e2e-artifacts/
+

@@ -1,0 +1,43 @@
+x-application: &application
+  image: isl-platform:baseline
+  build: .
+  platform: linux/amd64
+services:
+  db:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    environment:
+      POSTGRES_USER: isl
+      POSTGRES_DB: isl
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "isl", "-d", "isl"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+  app:
+    <<: *application
+    environment:
+      POSTGRES_HOST: db
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      SECURE_COOKIES: "0"
+      APP_ORIGIN: http://localhost:8000
+      LOCAL_DEMO: "1"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8000:8000"
+  calls:
+    <<: *application
+    command: ["python", "-m", "uvicorn", "api.call_main:app", "--host", "0.0.0.0", "--port", "8020", "--ws-max-size", "262144"]
+    environment:
+      ICE_SERVERS_JSON: ${ICE_SERVERS_JSON:-}
+      TURN_URLS_JSON: ${TURN_URLS_JSON:-}
+      TURN_SHARED_SECRET: ${TURN_SHARED_SECRET:-}
+    ports:
+      - "127.0.0.1:8020:8020"
+volumes:
+  postgres_data:
+

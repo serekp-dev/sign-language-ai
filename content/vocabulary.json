@@ -1,0 +1,341 @@
+{
+  "schema_version": 1,
+  "purpose": "academic_evaluation",
+  "locales": [
+    "en-IN",
+    "hi-IN"
+  ],
+  "review_policy": "Draft meaning and label mappings for planning. A Deaf ISL signer or qualified interpreter must review sign choice and meaning before an entry is presented as validated ISL.",
+  "entries": [
+    {
+      "meaning_id": "greeting.hello",
+      "english_label": "Hello.",
+      "hindi_label": "नमस्ते।",
+      "sign_id": "isl.greeting.hello",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "greeting.good_morning",
+      "english_label": "Good morning.",
+      "hindi_label": "सुप्रभात।",
+      "sign_id": "isl.greeting.good_morning",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "greeting.good_evening",
+      "english_label": "Good evening.",
+      "hindi_label": "शुभ संध्या।",
+      "sign_id": "isl.greeting.good_evening",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "greeting.goodbye",
+      "english_label": "Goodbye.",
+      "hindi_label": "फिर मिलेंगे।",
+      "sign_id": "isl.greeting.goodbye",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "politeness.thank_you",
+      "english_label": "Thank you.",
+      "hindi_label": "धन्यवाद।",
+      "sign_id": "isl.politeness.thank_you",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "politeness.please",
+      "english_label": "Please.",
+      "hindi_label": "कृपया।",
+      "sign_id": "isl.politeness.please",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "politeness.sorry",
+      "english_label": "I am sorry.",
+      "hindi_label": "माफ़ कीजिए।",
+      "sign_id": "isl.politeness.sorry",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "response.yes",
+      "english_label": "Yes.",
+      "hindi_label": "हाँ।",
+      "sign_id": "isl.response.yes",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "response.no",
+      "english_label": "No.",
+      "hindi_label": "नहीं।",
+      "sign_id": "isl.response.no",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "response.ok",
+      "english_label": "Okay.",
+      "hindi_label": "ठीक है।",
+      "sign_id": "isl.response.ok",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.how_are_you",
+      "english_label": "How are you?",
+      "hindi_label": "आप कैसे हैं?",
+      "sign_id": "isl.conversation.how_are_you",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.i_am_fine",
+      "english_label": "I am fine.",
+      "hindi_label": "मैं ठीक हूँ।",
+      "sign_id": "isl.conversation.i_am_fine",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.your_name",
+      "english_label": "What is your name?",
+      "hindi_label": "आपका नाम क्या है?",
+      "sign_id": "isl.conversation.your_name",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.my_name_is",
+      "english_label": "My name is ...",
+      "hindi_label": "मेरा नाम ... है।",
+      "sign_id": "isl.conversation.my_name_is",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": "The name slot and any fingerspelling require review."
+    },
+    {
+      "meaning_id": "conversation.repeat",
+      "english_label": "Please repeat that.",
+      "hindi_label": "कृपया दोबारा कहिए।",
+      "sign_id": "isl.conversation.repeat",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.slower",
+      "english_label": "Please speak slowly.",
+      "hindi_label": "कृपया धीरे बोलिए।",
+      "sign_id": "isl.conversation.slower",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.understand",
+      "english_label": "I understand.",
+      "hindi_label": "मुझे समझ में आ गया।",
+      "sign_id": "isl.conversation.understand",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.do_not_understand",
+      "english_label": "I do not understand.",
+      "hindi_label": "मुझे समझ में नहीं आया।",
+      "sign_id": "isl.conversation.do_not_understand",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "conversation.wait",
+      "english_label": "Please wait a moment.",
+      "hindi_label": "कृपया थोड़ा इंतज़ार कीजिए।",
+      "sign_id": "isl.conversation.wait",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "assistance.help",
+      "english_label": "I need help.",
+      "hindi_label": "मुझे मदद चाहिए।",
+      "sign_id": "isl.assistance.help",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "needs.water",
+      "english_label": "I need water.",
+      "hindi_label": "मुझे पानी चाहिए।",
+      "sign_id": "isl.needs.water",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "needs.food",
+      "english_label": "I am hungry.",
+      "hindi_label": "मुझे भूख लगी है।",
+      "sign_id": "isl.needs.food",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "needs.restroom",
+      "english_label": "Where is the restroom?",
+      "hindi_label": "शौचालय कहाँ है?",
+      "sign_id": "isl.needs.restroom",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "needs.break",
+      "english_label": "I need a break.",
+      "hindi_label": "मुझे थोड़ा आराम चाहिए।",
+      "sign_id": "isl.needs.break",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "time.current_time",
+      "english_label": "What time is it?",
+      "hindi_label": "समय क्या हुआ है?",
+      "sign_id": "isl.time.current_time",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "location.where",
+      "english_label": "Where?",
+      "hindi_label": "कहाँ?",
+      "sign_id": "isl.location.where",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "call.see_me",
+      "english_label": "Can you see me?",
+      "hindi_label": "क्या आप मुझे देख पा रहे हैं?",
+      "sign_id": "isl.call.see_me",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "call.hear_me",
+      "english_label": "Can you hear me?",
+      "hindi_label": "क्या आप मुझे सुन पा रहे हैं?",
+      "sign_id": "isl.call.hear_me",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "call.connection_problem",
+      "english_label": "There is a connection problem.",
+      "hindi_label": "कनेक्शन में समस्या है।",
+      "sign_id": "isl.call.connection_problem",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    },
+    {
+      "meaning_id": "call.end",
+      "english_label": "Let us end the call.",
+      "hindi_label": "आइए कॉल समाप्त करें।",
+      "sign_id": "isl.call.end",
+      "sign_reference": null,
+      "review_status": "draft",
+      "reviewed_by": null,
+      "reviewed_on": null,
+      "notes": ""
+    }
+  ]
+}
