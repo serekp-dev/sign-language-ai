@@ -15,3 +15,25 @@ recorded-media/
 captures/
 e2e-artifacts/
 
+# Local-only model bundles and restricted research data. Never commit these.
+*.pth
+*.pt
+*.ckpt
+*.safetensors
+*.onnx
+*.tflite
+*.task
+*.npz
+*.npy
+*.pkl
+.local-assets/
+restricted-assets/
+motion-data/
+rig-data/
+hand_means*
+finalclothedmale.glb
+**/[Ss][Mm][Pp][Ll]*/
+**/signplug-data/
+**/signplug-motion/
+**/signplug-rig/
+

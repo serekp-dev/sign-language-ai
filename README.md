@@ -2,6 +2,8 @@
 
 A reproducible academic evaluation baseline for the existing ISL video-call prototype.
 
+This public repository contains source and license notices. Local ML weight bundles and restricted SignPlug/SMPL-X-derived rig or motion data are excluded from Git and Docker images. Public visibility does not grant a commercial license to third-party components. See [the asset inventory](docs/asset-licenses.md) and [local research asset setup](models/README.md).
+
 ## Baseline decisions and scope
 
 - Selected locales for future speech and caption work are English (India), en-IN, and Hindi (India), hi-IN.
@@ -38,6 +40,10 @@ In PowerShell, npm.cmd can be used wherever the commands below say npm if execut
 | Docker | npm run docker | Creates local environment settings if needed and runs docker compose up --build for PostgreSQL, the account/recognition app, and the call app. |
 
 A focused two-browser call check is available through npm run test:e2e:call. Vocabulary-only validation is available through npm run validate:vocabulary. A production frontend build is available through npm run build.
+
+Setup installs software dependencies, but does not download ML weight bundles. Install the two local assets described in models/README.md before webcam tracking/recognition or the full browser suite. Python tests, the frontend build, account flows, and the focused call check do not require those weights. Live signing still requires the SignPlug service. The full browser suite intentionally reports a failure when required local assets are absent.
+
+Before publishing a Git branch, run python scripts/audit_public_assets.py. It checks the index, all local Git refs, motion JSON payloads, environment files, and common credential patterns. Use --git PATH when selecting a particular Git executable. The audit is a release check, not a complete legal or secret-scanning guarantee.
 
 Setup creates a git-ignored .env containing a random local PostgreSQL password when the file is absent. This also supplies the password used by Docker Compose. The template .env.example contains placeholders only. Use it as a field reference, then add actual assignments to .env. Remove unused placeholder assignments. The helpers reject angle-bracket placeholders in an active .env.
 
@@ -101,7 +107,9 @@ Run npm run docker from the repository root with Docker running. The wrapper cre
 | calls | http://localhost:8020/?call=1 | Existing anonymous video-call test with process-memory rooms. |
 | db | Internal Compose network | PostgreSQL data persists in the postgres_data volume. |
 
-The Dockerfile installs the pinned CPU recognition dependencies, including NumPy and PyTorch, and copies models/alphabet_mlp_v8.pth plus its license. MediaPipe's hand model and the Devanagari font are included in the web build. The image runs as an unprivileged user. Node, Python, and PostgreSQL image versions and manifest digests are pinned.
+The Dockerfile installs pinned CPU recognition dependencies, including NumPy and PyTorch, and includes model license notices and the Devanagari font. The Docker context excludes ML weight bundles, including the local recognition checkpoint and MediaPipe hand model. The image runs as an unprivileged user. Node, Python, and PostgreSQL image versions and manifest digests are pinned.
+
+Research recognition inside Docker additionally requires explicitly supplied read-only mounts at /app/models/alphabet_mlp_v8.pth and /app/apps/web/dist/hand_landmarker.task. Obtain the files under their applicable terms first. The default public image does not include them. Docker execution remains unverified on the reference host because Docker is unavailable there.
 
 Docker enables LOCAL_DEMO so standalone recognition routes are available. Use normal registration/sign-in for account rooms in Docker. The account-free local demo endpoint checks for a loopback client, which container networking can prevent. Anonymous call rooms use the calls service.
 
@@ -123,7 +131,7 @@ The npm helpers load optional repository-root .env settings and then apply the w
 | TURN_URLS_JSON | Empty | JSON array of coturn URLs for shared-secret credentials. |
 | TURN_SHARED_SECRET | Empty | Secret for time-limited coturn credentials. |
 | TEST_DATABASE_URL | Empty, so pytest uses temporary SQLite | Optional disposable PostgreSQL database for Python tests. |
-| TORCH_HOME | .cache/torch through npm helpers; /var/cache/isl/torch in Docker | Model cache directory. The current classifier loads its bundled checkpoint. |
+| TORCH_HOME | .cache/torch through npm helpers; /var/cache/isl/torch in Docker | Model cache directory. The classifier loads a separately supplied local checkpoint. |
 | PYTHON_BIN | python on Windows; python3 on Linux | Python executable used by setup to create .venv. |
 | DEV_API_TARGET | http://127.0.0.1:8000 | Vite account-profile HTTP/WebSocket upstream. |
 | DEV_CALL_TARGET | http://127.0.0.1:8020 | Vite calls-profile HTTP/WebSocket upstream. |
@@ -133,14 +141,14 @@ The npm helpers load optional repository-root .env settings and then apply the w
 
 The e2e harness overrides its database URL, origin, upstream ports, demo flags, and TURN settings to isolate its checks. npm supplies its own npm_execpath automatically. Python/Node process and installer variables follow their toolchain defaults.
 
-.env files, local model caches, recorded-media directories, and browser artifacts are git-ignored and excluded from Docker context. Keep recordings under recordings/, recorded-media/, or captures/. The required bundled checkpoint and its license are source assets.
+.env files, local model bundles/caches, recorded-media directories, and browser artifacts are git-ignored and excluded from Docker context. Keep recordings under recordings/, recorded-media/, or captures/. License notices remain in source; restricted binaries remain local. Milestone 1 verification reports describe earlier local tests with those assets present, before preparation of the public source repository.
 
 ## Known Limitations
 
 - Live-call rooms and participant tickets are in memory and need one server worker. A restart clears the rooms. Database-backed account rooms and live-call rooms use different application entry points.
 - TURN configuration hooks exist, but a working TURN allocation and cross-network relay reliability are unverified. Initial physical-device tests should use the same Wi-Fi.
 - SignPlug supplies the skeleton, resting pose, and signing motion through an external research service. Internet access and upstream availability affect the avatar. Speech-driven signing is a later milestone.
-- The bundled recognition model includes a personal, educational, non-commercial license restriction. Review models/LICENSE before choosing future distribution terms.
+- The separately supplied recognition model and upstream feature recipe have a personal, educational, non-commercial restriction. Review models/LICENSE and docs/asset-licenses.md. The weights are excluded from Git and public images.
 - Recognition precision, recall, F1, unknown-sign behavior, and signer-independent accuracy are unmeasured. The current model handles isolated letters/digits. The avatar's fixed facial expression and retargeted signing need review by Deaf ISL users.
 - Automated e2e checks use synthetic media only. Physical cameras, Android devices, mobile networks, and Chrome/Edge hardware combinations need manual testing.
 - The Python suite currently reports a Starlette TestClient deprecation warning for httpx. Dependency versions preserve the tested baseline.
@@ -151,7 +159,7 @@ The e2e harness overrides its database URL, origin, upstream ports, demo flags, 
 
 - apps/web/src contains the existing React interfaces, WebRTC client, MediaPipe tracking, and Three.js player/character.
 - api/main.py serves accounts and database-backed room admission. api/call_main.py serves the anonymous call test. api/signing.py bridges SignPlug, and api/recognition.py loads the third-party classifier.
-- migrations/ contains the database schema. models/ contains the recognition checkpoint and license.
+- migrations/ contains the database schema. models/ contains local research setup instructions and license notices; its checkpoint is an ignored local file.
 - scripts/ owns workflow helpers and vocabulary validation. e2e/ owns browser checks. content/ contains the editable draft vocabulary.
 - requirements files and constraints.txt pin Python dependencies. Both npm package-lock.json files pin the JavaScript dependency graphs.
 
