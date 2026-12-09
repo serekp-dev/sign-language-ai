@@ -278,6 +278,7 @@ export async function createCuteSigner(holder, signal, report) {
       playing = true;
     },
     pause() { playing = !playing; lastReported = -1; },
+    hold() { playing = false; lastReported = -1; },
     replay() { current = 0; applyFrame(0); playing = true; lastReported = -1; },
     dispose,
   };

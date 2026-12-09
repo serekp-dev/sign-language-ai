@@ -27,6 +27,19 @@ def test_room_capacity_rejoin_and_private_access(client):
     assert client.post(path + "/join", json={}).status_code == 404
 
 
+def test_invitation_page_serves_brand_and_keeps_model_files_private(client):
+    room = client.post("/v1/calls/rooms").json()["room"]
+    invitation = client.get(f"/join/{room}")
+    assert invitation.status_code == 200
+    assert "ISL Connect" in invitation.text
+    assert invitation.headers["cache-control"] == "no-store"
+    assert invitation.headers["referrer-policy"] == "no-referrer"
+    assert client.get("/join/invalid-code").status_code == 422
+    assert client.get("/holistic_landmarker.task").status_code == 404
+    assert client.get("/hand_landmarker.task").status_code == 404
+    assert client.get("/v1/auth/me").status_code == 404
+
+
 def test_signaling_and_shared_translation(client, monkeypatch):
     async def translation(path, **kwargs):
         assert path == "/api/translate"

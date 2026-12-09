@@ -23,6 +23,7 @@ try {
   children.push(start(...npmCommand(['--prefix', 'apps/web', 'run', 'dev', '--', '--port', '5173']), { env }));
   children.push(start(...npmCommand(['--prefix', 'apps/web', 'run', 'dev', '--', '--mode', 'calls', '--port', '5174']), { env }));
   console.log('Accounts, webcam, and standalone avatar at http://localhost:5173');
+  console.log('Two-way communication at http://localhost:5173/?studio=1');
   console.log('Video calls at http://localhost:5174/?call=1');
   for (const child of children) {
     child.once('exit', code => { if (!stopping) shutdown(code || 1); });

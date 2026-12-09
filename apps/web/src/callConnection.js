@@ -52,6 +52,13 @@ export function openCall(seat, stream, callbacks) {
     peer = connection;
     const remote = new MediaStream();
     for (const track of stream.getTracks()) connection.addTrack(track, stream);
+    if (seat.role === 'host') {
+      for (const kind of ['audio', 'video']) {
+        if (!stream.getTracks().some(track => track.kind === kind)) {
+          connection.addTransceiver(kind, { direction: 'recvonly' });
+        }
+      }
+    }
     connection.ontrack = ({ track }) => {
       if (peer !== connection) return;
       if (!remote.getTracks().includes(track)) remote.addTrack(track);

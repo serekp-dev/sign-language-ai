@@ -13,6 +13,8 @@
     "validate:vocabulary": "node scripts/validate.mjs",
     "test:e2e": "node e2e/run.mjs",
     "test:e2e:call": "node e2e/run.mjs call",
+    "share:call": "node scripts/share-call.mjs",
+    "share:project": "node scripts/share-call.mjs --workspace",
     "docker": "node scripts/docker.mjs"
   },
   "devDependencies": { "playwright": "1.65.2" }

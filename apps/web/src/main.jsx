@@ -1,9 +1,30 @@
 import React, { lazy, Suspense, useEffect, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import './style.css';
+import './brand.css';
+import Brand from './Brand.jsx';
 import CameraTest from './CameraTest.jsx';
 const AvatarTest = lazy(() => import('./AvatarTest.jsx'));
 const VideoCall = lazy(() => import('./VideoCall.jsx'));
+const Studio = lazy(() => import('./Studio.jsx'));
+
+class PageBoundary extends React.Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return <main>
+      <Brand />
+      <h1>Could not load ISL Connect</h1>
+      <p role="alert">Part of the site could not start. Reload the page to try again.</p>
+      <button onClick={() => location.reload()}>Reload page</button>
+    </main>;
+  }
+}
 
 async function api(path, options) {
   const response = await fetch('/v1' + path, options);
@@ -99,7 +120,8 @@ function App() {
     event.preventDefault();
     run(async () => {
       setRoom(await post('/rooms/join', { code: inviteCode(code) }));
-      history.replaceState(null, '', demoMode ? '/?demo=1' : location.pathname);
+      history.replaceState(null, '', demoMode ? '/?demo=1'
+        : import.meta.env.MODE === 'project-public' ? '/?accounts=1' : location.pathname);
       setCode('');
     });
   }
@@ -109,7 +131,8 @@ function App() {
   return (
     <>
       <header className="header">
-        <a href="/" className="brand"><span className="mark" aria-hidden="true">ISL</span> Connect</a>
+        <Brand href="/?accounts=1" />
+        <nav className="connect-nav" aria-label="Communication tools"><a href="/?studio=1">Workspace</a><a href="/video-call">Video call</a></nav>
         {user && <button className="quiet" disabled={pending} onClick={() => run(async () => {
           await post('/auth/logout');
           setRoom(null);
@@ -121,7 +144,7 @@ function App() {
         <section className="intro" aria-labelledby="page-title">
           <div className="eyebrow">Indian Sign Language</div>
           <h1 id="page-title">Conversation rooms</h1>
-          <p>Create a private room and invite one other person.</p><nav className="test-links" aria-label="Translation tests"><a href="/?camera=1">Test your webcam</a><a href="/?avatar=1">Test text to ISL</a></nav>
+          <p>Create a private room and invite one other person.</p><nav className="test-links" aria-label="Communication tools"><a href="/?studio=1">Open communication workspace</a><a href="/?camera=1">Test your webcam</a><a href="/?avatar=1">Test text to ISL</a></nav>
         </section>
         {error && <p className="notice error" role="alert">{error}</p>}
         {status && <p className="notice" role="status">{status}</p>}
@@ -183,10 +206,15 @@ function App() {
 
 const selectedTest = new URLSearchParams(location.search);
 let page = <App />;
+if (selectedTest.has('studio')) page = <Studio />;
 if (selectedTest.has('camera')) page = <CameraTest />;
 if (selectedTest.has('avatar') || selectedTest.has('custom')) page = <AvatarTest />;
-if (selectedTest.has('call')) page = <VideoCall />;
-createRoot(document.getElementById('root')).render(<Suspense fallback={<main role="status">Loading player...</main>}>{page}</Suspense>);
+if (selectedTest.has('call') || location.pathname.startsWith('/join/')) page = <VideoCall />;
+createRoot(document.getElementById('root')).render(
+  <PageBoundary>
+    <Suspense fallback={<main><Brand /><p role="status">Loading ISL Connect…</p></main>}>{page}</Suspense>
+  </PageBoundary>,
+);
 
 
 

@@ -24,6 +24,7 @@ services:
       SECURE_COOKIES: "0"
       APP_ORIGIN: http://localhost:8000
       LOCAL_DEMO: "1"
+      CALL_PUBLIC_ORIGIN: ${CALL_PUBLIC_ORIGIN:-}
     depends_on:
       db:
         condition: service_healthy
@@ -36,6 +37,7 @@ services:
       ICE_SERVERS_JSON: ${ICE_SERVERS_JSON:-}
       TURN_URLS_JSON: ${TURN_URLS_JSON:-}
       TURN_SHARED_SECRET: ${TURN_SHARED_SECRET:-}
+      CALL_PUBLIC_ORIGIN: ${CALL_PUBLIC_ORIGIN:-}
     ports:
       - "127.0.0.1:8020:8020"
 volumes:

@@ -1,5 +1,19 @@
 # ISL Connect — Milestone 1 baseline
 
+## Two-way communication workspace
+
+Open [the workspace](http://localhost:5173/?studio=1) after setup and `npm run dev`. It has editable captions, text fallback, browser speech playback, optional research avatar playback and timestamped session history. Use the [workspace and model setup guide](docs/studio.md) for language support, landmark capture, phrase training and deployment. The Milestone 1 material below describes the original baseline.
+
+## Share a video call
+
+1. Run `npm run share:call` after setup with `cloudflared` on your PATH. The script prints a temporary public HTTPS call page. If you already have an ngrok agent configured, `SHARE_CALL_PROVIDER=ngrok` selects it instead. Keep the sharing process running.
+2. Open the public call page. In local development, the **Video call** link in the workspace and accounts page also redirects there after the public service is ready.
+3. Select **Start call** and then **Copy invitation**. Send the generated `/join/…` link to one guest. They can open it in a browser and select **Join call** or **Join without devices**. Guests do not need an account. The room expires after one hour or when the host ends the call.
+
+The sharing command serves only the video-call application on port 8031 and excludes the local model files. For a permanent URL, serve `api.call_main:app` on a public HTTPS host with WebSocket proxying, and set `CALL_PUBLIC_ORIGIN` on both application services. It is the full HTTPS origin without any room path. Cross-network media may require TURN, which can be supplied with the existing TURN settings. The tunnel handles HTTPS and signaling traffic. See [the brand guide](docs/brand.md) for the visual identity.
+
+Run `npm run share:project` instead to serve the workspace at the public root and video calls at `/?call=1` on the same host. This mode creates a dedicated SQLite database in `.cache/shared-project.db`, uses secure cookies and excludes local model bundles and local demonstration endpoints. The account page is at `/?accounts=1`. Guests still join calls directly from their invitation without registering.
+
 A reproducible academic evaluation baseline for the existing ISL video-call prototype.
 
 This public repository contains source and license notices. Local ML weight bundles and restricted SignPlug/SMPL-X-derived rig or motion data are excluded from Git and Docker images. Public visibility does not grant a commercial license to third-party components. See [the asset inventory](docs/asset-licenses.md) and [local research asset setup](models/README.md).

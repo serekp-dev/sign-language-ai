@@ -14,7 +14,7 @@ async function freePort() {
   return port;
 }
 
-const available = ['accounts', 'demo', 'camera', 'recognition', 'font', 'avatar', 'call'];
+const available = ['accounts', 'demo', 'camera', 'font', 'avatar', 'call', 'studio', 'recognition'];
 const requested = process.argv.slice(2);
 const selected = requested.length ? requested : available;
 const children = [];
@@ -66,7 +66,7 @@ try {
   const callWeb = service('calls-vite', ...npmCommand(['--prefix', 'apps/web', 'run', 'dev', '--', '--mode', 'calls', '--port', String(callWebPort), '--logLevel', 'warn']), testEnv);
   await Promise.all([waitForHttp(accountBase, accountWeb), waitForHttp(callBase, callWeb)]);
   const configuration = {
-    accountBase, callBase, artifacts,
+    accountBase, callBase, artifacts, buildBase: 'http://localhost:' + accountPort,
     channel: env.E2E_BROWSER_CHANNEL || '', headed: env.E2E_HEADED === '1',
   };
   results.browser = configuration.channel || 'Playwright Chromium';

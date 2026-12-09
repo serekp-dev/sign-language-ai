@@ -10,10 +10,13 @@ import sqlalchemy as sa
 from argon2 import PasswordHasher
 from argon2.exceptions import VerifyMismatchError
 from fastapi import Cookie, Depends, FastAPI, HTTPException, Request, Response
+from fastapi.responses import RedirectResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, field_validator
 
 from api.database import database_engine, rooms, sessions, users
+from api.call_config import call_destination
+from api.studio import router as studio_router
 
 app = FastAPI(title="ISL Connect API", version="0.1.0")
 passwords = PasswordHasher()
@@ -201,7 +204,19 @@ if os.getenv("LOCAL_DEMO") == "1":
     app.include_router(signing_router, dependencies=[Depends(check_origin)])
 
 
-web_build = Path(__file__).resolve().parents[1] / "apps" / "web" / "dist"
+@app.get("/video-call", include_in_schema=False)
+def video_call(request: Request):
+    destination = call_destination(request.url.hostname in {"localhost", "127.0.0.1", "::1"})
+    if not destination:
+        raise HTTPException(503, "The public video call service has not been configured.")
+    return RedirectResponse(destination, headers={"Cache-Control": "no-store"})
+
+
+web_build = Path(os.environ["APP_WEB_BUILD"]) if os.getenv("APP_WEB_BUILD") else (
+    Path(__file__).resolve().parents[1] / "apps" / "web" / "dist"
+)
+app.state.web_build = web_build
+app.include_router(studio_router, dependencies=[Depends(check_origin)])
 if web_build.is_dir():
     app.mount("/", StaticFiles(directory=web_build, html=True), name="web")
 

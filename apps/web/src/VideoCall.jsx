@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import Brand, { BrandMark } from './Brand.jsx';
 import { openCall } from './callConnection';
 import { setSigningCredential } from './cuteSigner';
 import SigningAvatar from './SigningAvatar';
@@ -12,15 +13,26 @@ async function callApi(path, body) {
   return data;
 }
 
-function readRoom(value) {
+const roomPattern = /^[A-Za-z0-9_-]{32}$/;
+const localOrigin = ['localhost', '127.0.0.1', '[::1]'].includes(location.hostname);
+
+function readRoom(value, base = location.origin) {
   const text = value.trim();
-  try { return new URL(text).searchParams.get('room') || text; } catch { return text; }
+  if (roomPattern.test(text)) return text;
+  try {
+    const url = new URL(text, base);
+    const code = url.pathname.match(/^\/join\/([A-Za-z0-9_-]{32})\/?$/)?.[1] || url.searchParams.get('room');
+    return roomPattern.test(code || '') ? code : '';
+  } catch {
+    return '';
+  }
 }
 
 export default function VideoCall() {
-  const initialRoom = new URLSearchParams(location.search).get('room') || '';
+  const [initialRoom, setInitialRoom] = useState(() => readRoom(location.href));
   const localVideo = useRef(null);
   const remoteVideo = useRef(null);
+  const inviteField = useRef(null);
   const capture = useRef(null);
   const connection = useRef(null);
   const active = useRef(true);
@@ -32,9 +44,9 @@ export default function VideoCall() {
   const [mic, setMic] = useState(true);
   const [camera, setCamera] = useState(true);
   const [remote, setRemote] = useState(null);
-  const [showAvatar, setShowAvatar] = useState(true);
+  const [showAvatar, setShowAvatar] = useState(false);
   const [ready, setReady] = useState(false);
-  const [text, setText] = useState('He wants to eat now.');
+  const [text, setText] = useState('');
   const [caption, setCaption] = useState(null);
   const [incoming, setIncoming] = useState(null);
   const [translating, setTranslating] = useState(false);
@@ -53,9 +65,16 @@ export default function VideoCall() {
     setTranslating(false);
     setReady(false);
     setInvite('');
+    setInitialRoom('');
+    setText('');
+    setCopied(false);
     setStatus(message);
     history.replaceState(null, '', '/?call=1');
   }
+
+  useEffect(() => {
+    document.title = initialRoom ? 'Join a video call · ISL Connect' : 'Video calls · ISL Connect';
+  }, [initialRoom]);
 
   useEffect(() => {
     active.current = true;
@@ -95,16 +114,22 @@ export default function VideoCall() {
     remoteVideo.current.play().catch(() => {});
   }, [remote]);
 
-  async function start(join) {
+  async function start(join, withDevices = true) {
     setError('');
     setStatus('');
     setStarting(true);
     let stream;
     try {
-      if (!navigator.mediaDevices?.getUserMedia) throw new Error('Open the HTTPS invitation link to use your camera.');
-      stream = await navigator.mediaDevices.getUserMedia({ video: true, audio: true });
+      const room = join ? readRoom(invite) : '';
+      if (join && !room) throw new Error('Enter a complete ISL Connect invitation link or room code.');
+      if (join && /^https?:\/\//i.test(invite.trim()) && new URL(invite.trim()).origin !== location.origin) {
+        throw new Error('Open the original invitation link in your browser to join that call.');
+      }
+      if (withDevices && !navigator.mediaDevices?.getUserMedia) throw new Error('Open the HTTPS invitation link to use your camera.');
+      stream = withDevices
+        ? await navigator.mediaDevices.getUserMedia({ video: true, audio: true })
+        : new MediaStream();
       if (!active.current) { stream.getTracks().forEach(track => track.stop()); return; }
-      const room = readRoom(invite);
       const ticket = join ? sessionStorage.getItem('isl.call.' + room) : null;
       const result = await callApi(join ? 'rooms/' + encodeURIComponent(room) + '/join' : 'rooms', { ticket });
       if (!active.current) { stream.getTracks().forEach(track => track.stop()); return; }
@@ -112,14 +137,14 @@ export default function VideoCall() {
       sessionStorage.setItem('isl.call.' + result.room, result.ticket);
       history.replaceState(null, '', '/?call=1&room=' + encodeURIComponent(result.room));
       setSigningCredential(result.ticket);
-      setMic(true);
-      setCamera(true);
-      setShowAvatar(true);
+      setMic(withDevices);
+      setCamera(withDevices);
+      setShowAvatar(false);
       setSeat(result);
     } catch (failure) {
       stream?.getTracks().forEach(track => track.stop());
       if (active.current) setError(failure.name === 'NotAllowedError'
-        ? 'Allow camera and microphone access, then try again.'
+        ? 'Allow camera and microphone access, or continue without devices.'
         : failure.name === 'NotFoundError' ? 'Connect a camera and microphone, then try again.' : failure.message);
     } finally {
       if (active.current) setStarting(false);
@@ -149,33 +174,81 @@ export default function VideoCall() {
     setTranslating(true);
   }
 
-  const link = seat ? new URL('/?call=1&room=' + seat.room, location.origin).href : '';
+  const link = seat ? new URL('/join/' + seat.room, location.origin).href : '';
+  const shareable = location.protocol === 'https:' && !localOrigin;
+  const hasMicrophone = !!capture.current?.getAudioTracks().length;
+  const hasCamera = !!capture.current?.getVideoTracks().length;
 
   return (
-    <main className={seat ? 'call-page' : undefined}>
+    <div className="connect-call-shell">
+      <header className="connect-call-header">
+        <Brand href={import.meta.env.MODE === 'project-public' ? '/?studio=1' : '/?call=1'} />
+        {import.meta.env.MODE === 'project-public' && <nav className="connect-nav" aria-label="Communication tools"><a href="/?studio=1">Workspace</a></nav>}
+        <span>One-to-one video calls</span>
+      </header>
+      <main className={seat ? 'call-page' : 'connect-call-lobby'}>
+      {!seat && <div className="connect-lobby-grid">
+        <section className="connect-call-hero">
+          <div><BrandMark />
+            <h1>{initialRoom ? 'You’re invited to a video call' : 'Start a video call'}</h1>
+            <p>{initialRoom ? 'Join one-to-one in your browser. No account needed.' : 'Talk face to face and share typed captions with Indian Sign Language playback.'}</p>
+          </div>
+        </section>
+        <div className="connect-call-entry">
+          {error && <p className="notice error" role="alert">{error}</p>}
+          {status && <p className="notice" role="status">{status}</p>}
+          {initialRoom ? <section className="card">
+            <h2>Ready to join?</h2>
+            <p>Your browser will ask to use your camera and microphone when you join.</p>
+            <div className="button-row">
+              <button className="connect-primary" disabled={starting} onClick={() => start(true)}>{starting ? 'Joining call…' : 'Join call'}</button>
+              <button className="quiet" disabled={starting} onClick={() => start(true, false)}>Join without devices</button>
+            </div>
+            <p className="detail"><a href="/?call=1">Start your own call</a></p>
+          </section> : <>
+            <section className="card">
+              <h2>Create a call</h2><p>Start the call, then send the invitation to one other person.</p>
+              <div className="button-row">
+                <button className="connect-primary" disabled={starting} onClick={() => start(false)}>{starting ? 'Opening call…' : 'Start call'}</button>
+                <button className="quiet" disabled={starting} onClick={() => start(false, false)}>Start without devices</button>
+              </div>
+            </section>
+            <section className="card"><h2>Have an invitation?</h2>
+              <form onSubmit={event => { event.preventDefault(); start(true); }}>
+                <label>Invitation link or room code<input required value={invite} onChange={event => setInvite(event.target.value)} /></label>
+                <button disabled={starting}>{starting ? 'Joining call…' : 'Join call'}</button>
+              </form>
+            </section>
+          </>}
+          {!shareable && <p className="connect-call-tip">You’re using a local call page. Start from the public HTTPS call page to invite someone on another device.</p>}
+        </div>
+      </div>}
+      {seat && <>
       <section className="intro call-heading">
-        <div><div className="eyebrow">ISL Connect</div><h1>{seat ? 'Your conversation' : 'Start a video call'}</h1></div>
-        {seat && <p className="connection-state" role="status">{status}</p>}
+        <h1>Your conversation</h1>
+        <p className="connection-state" role="status">{status}</p>
       </section>
       {error && <p className="notice error" role="alert">{error}</p>}
-      {!seat && <>
-        <p>Invite one person to a call with the signing assistant. Camera and microphone access starts when you join.</p>
-        {status && <p className="notice" role="status">{status}</p>}
-        <div className="grid">
-          <section className="card"><h2>Start a conversation</h2>
-            <p>Create a link to share with your second device or another person.</p>
-            <button disabled={starting} onClick={() => start(false)}>{starting ? 'Opening devices...' : 'Start call'}</button>
-          </section>
-          <section className="card"><h2>Join a conversation</h2>
-            <form onSubmit={event => { event.preventDefault(); start(true); }}>
-              <label>Invitation link<input required value={invite} onChange={event => setInvite(event.target.value)} /></label>
-              <button disabled={starting}>{starting ? 'Opening devices...' : 'Join call'}</button>
-            </form>
-          </section>
+      {seat.role === 'host' && <section className="card call-invite">
+        <label>Share this invitation<input ref={inviteField} readOnly value={link} onFocus={event => event.target.select()} /></label>
+        <div className="connect-call-share">
+          <button onClick={async () => {
+            try { await navigator.clipboard.writeText(link); setCopied(true); }
+            catch {
+              inviteField.current?.focus();
+              inviteField.current?.select();
+              setError('The invitation is selected. Press Ctrl+C or use your device’s Copy command.');
+            }
+          }}>{copied ? 'Invitation copied' : 'Copy invitation'}</button>
+          {shareable && navigator.share && <button className="quiet" onClick={async () => {
+            try { await navigator.share({ title: 'Join my ISL Connect call', url: link }); }
+            catch (failure) { if (failure.name !== 'AbortError') setError('Could not open sharing. Try copying the link.'); }
+          }}>Share link</button>}
         </div>
-        <p className="detail">For the first test, connect both devices to the same Wi-Fi. Test rooms last one hour. Typed messages go to the SignPlug research service for signing. The avatar uses a fixed facial expression.</p>
-      </>}
-      {seat && <>
+        <p className="detail" role="status">{copied ? 'Link copied. Send it to the person you’d like to invite. ' : ''}
+          {shareable ? 'Anyone with the link can take the guest seat.' : 'This link is for a second browser or profile on this computer.'}
+          {' '}Expires at {new Date(seat.expires_at * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</p>
+      </section>}
         <div className="call-stage">
           <section className="participant local-participant" aria-label="Your video">
             <video ref={localVideo} autoPlay playsInline muted className={!camera ? 'camera-hidden' : ''} />
@@ -187,18 +260,21 @@ export default function VideoCall() {
             {!remote && <span className="video-placeholder">Waiting for your guest</span>}
             <span className="participant-name">Other participant</span>
           </section>
-          <aside className="call-avatar" aria-label="Floating ISL signing assistant" style={{ display: showAvatar ? undefined : 'none' }}>
+          {showAvatar && <aside className="call-avatar" aria-label="Floating ISL signing assistant">
             <SigningAvatar incoming={incoming} compact onReady={setReady} onCaption={setCaption} />
-          </aside>
+          </aside>}
           <div className="call-captions" aria-live="polite">
             {caption ? <><strong>{caption.from === seat.role ? 'You' : 'Other participant'}</strong> {caption.text}</>
               : 'Type a message below to play signs on both screens.'}
           </div>
         </div>
         <div className="call-controls" aria-label="Call controls">
-          <button className="quiet" aria-pressed={!mic} onClick={() => toggle('audio')}>{mic ? 'Mute microphone' : 'Unmute microphone'}</button>
-          <button className="quiet" aria-pressed={!camera} onClick={() => toggle('video')}>{camera ? 'Turn camera off' : 'Turn camera on'}</button>
-          <button className="quiet" onClick={() => setShowAvatar(value => !value)}>{showAvatar ? 'Hide avatar' : 'Show avatar'}</button>
+          <button className="quiet" disabled={!hasMicrophone} aria-pressed={!mic} onClick={() => toggle('audio')}>{mic ? 'Mute microphone' : 'Unmute microphone'}</button>
+          <button className="quiet" disabled={!hasCamera} aria-pressed={!camera} onClick={() => toggle('video')}>{camera ? 'Turn camera off' : 'Turn camera on'}</button>
+          <button className="quiet" aria-expanded={showAvatar} onClick={() => {
+            if (showAvatar) setReady(false);
+            setShowAvatar(value => !value);
+          }}>{showAvatar ? 'Hide avatar' : 'Show avatar'}</button>
           <button className="quiet" onClick={() => { setError(''); connection.current?.reconnect(); }}>Reconnect</button>
           <button className="end-call" onClick={leave}>End call</button>
         </div>
@@ -208,18 +284,12 @@ export default function VideoCall() {
               <label>Message to sign<input value={text} onChange={event => setText(event.target.value)} required maxLength={300} /></label>
               <button disabled={!ready || translating || !text.trim()}>{translating ? 'Preparing signs...' : 'Send and sign'}</button>
             </form>
-            <p className="detail">Both participants receive the typed caption and avatar motion. Typed text is sent to SignPlug. The call media is streamed between participants.</p>
-          </section>
-          <section className="card call-invite">
-            <label>Share this invitation<input readOnly value={link} onFocus={event => event.target.select()} /></label>
-            <button className="quiet" onClick={async () => {
-              try { await navigator.clipboard.writeText(link); setCopied(true); }
-              catch { setError('Select the invitation field and copy the link.'); }
-            }}>{copied ? 'Invitation copied' : 'Copy invitation'}</button>
-            <p className="detail">Open it on a second device. Invitation expires at {new Date(seat.expires_at * 1000).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}.</p>
+            <p className="detail">{showAvatar ? 'Typed text is sent to SignPlug for research signing. The other participant can show the avatar on their screen.'
+              : 'Select Show avatar to prepare typed messages for signing.'}</p>
           </section>
         </div>
       </>}
     </main>
+    </div>
   );
 }

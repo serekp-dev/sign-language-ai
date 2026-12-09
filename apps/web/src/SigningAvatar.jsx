@@ -1,12 +1,14 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { createCuteSigner } from './cuteSigner';
 
-export default function SigningAvatar({ incoming, compact = false, onCaption, onReady }) {
+export default function SigningAvatar({ incoming, compact = false, onCaption, onReady, suspended = false }) {
   const holder = useRef(null);
   const player = useRef(null);
   const queue = useRef([]);
   const current = useRef(null);
   const latest = useRef(null);
+  const isSuspended = useRef(suspended);
+  isSuspended.current = suspended;
   const callbacks = useRef({ onCaption, onReady });
   callbacks.current = { onCaption, onReady };
   const [ready, setReady] = useState(false);
@@ -17,7 +19,7 @@ export default function SigningAvatar({ incoming, compact = false, onCaption, on
   const [fingerspelled, setFingerspelled] = useState('');
 
   function playNext() {
-    if (!player.current || current.current || !queue.current.length) return;
+    if (!player.current || isSuspended.current || current.current || !queue.current.length) return;
     const item = queue.current.shift();
     current.current = item;
     latest.current = item;
@@ -60,6 +62,11 @@ export default function SigningAvatar({ incoming, compact = false, onCaption, on
     playNext();
   }, [incoming]);
 
+  useEffect(() => {
+    if (suspended) player.current?.hold();
+    else playNext();
+  }, [suspended]);
+
   function replay() {
     if (!latest.current) return;
     current.current = latest.current;
@@ -77,9 +84,9 @@ export default function SigningAvatar({ incoming, compact = false, onCaption, on
       {fingerspelled && <p className="detail">Fingerspelling used for {fingerspelled}.</p>}
       <p className="active-gloss" aria-live="off">{playback.gloss}</p>
       <div className="button-row">
-        <button className="quiet" disabled={playback.total < 2} onClick={() => player.current?.pause()}>
+        <button className="quiet" disabled={suspended || playback.total < 2 || playback.frame === playback.total - 1} onClick={() => player.current?.pause()}>
           {playback.playing ? 'Pause' : 'Play'}</button>
-        <button className="quiet" disabled={playback.total < 2} onClick={replay}>Replay</button>
+        <button className="quiet" disabled={suspended || playback.total < 2} onClick={replay}>Replay</button>
         <button className="quiet" onClick={() => holder.current.requestFullscreen?.().catch(() => setError('Your browser could not enlarge the player.'))}>Enlarge</button>
         {!ready && error && <button className="quiet" onClick={() => { setError(''); setAttempt(value => value + 1); }}>Retry avatar</button>}
       </div>

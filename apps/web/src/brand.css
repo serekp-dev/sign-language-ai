@@ -1,0 +1,131 @@
+:root {
+  --connect-forest: #123d33;
+  --connect-ink: #142a23;
+  --connect-mint: #a7e5cc;
+  --connect-amber: #f3ce8c;
+  --connect-paper: #f4f7f3;
+  --connect-line: #cad9d1;
+}
+
+.connect-brand {
+  display: inline-flex;
+  gap: 0.65rem;
+  align-items: center;
+  width: fit-content;
+  color: inherit;
+  font-size: 1.12rem;
+  font-weight: 760;
+  letter-spacing: -0.035em;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.connect-mark {
+  position: relative;
+  isolation: isolate;
+  display: inline-block;
+  width: 2.25rem;
+  height: 2.25rem;
+  flex: none;
+  border-radius: 0.54rem;
+  background: var(--connect-forest);
+  box-shadow: inset 0 0 0 1px #a7e5cc30;
+}
+
+.connect-mark i {
+  position: absolute;
+  top: 25%;
+  left: 15%;
+  width: 55%;
+  height: 38%;
+  border-radius: 0.2em;
+  background: var(--connect-mint);
+  box-shadow: 0 0 0 2px var(--connect-forest);
+}
+
+.connect-mark i::after {
+  content: '';
+  position: absolute;
+  width: 23%;
+  height: 44%;
+  left: 18%;
+  top: 88%;
+  background: inherit;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+}
+
+.connect-mark i + i {
+  z-index: -1;
+  inset: 39% 14% auto auto;
+  background: var(--connect-amber);
+}
+
+.connect-mark i + i::after { left: auto; right: 18%; transform: scaleX(-1); }
+.connect-nav { display: flex; align-items: center; gap: 0.45rem 1rem; flex-wrap: wrap; }
+.connect-nav a:not(.connect-brand) { text-underline-offset: 0.22em; font-size: 0.92rem; font-weight: 625; }
+
+.connect-call-shell { background: var(--connect-paper); min-height: 100dvh; }
+.connect-call-header {
+  padding: 0.75rem max(1rem, calc((100% - 76rem) / 2));
+  background: #fff;
+  border-bottom: 1px solid var(--connect-line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.65rem;
+}
+.connect-call-header > span { font-size: 0.85rem; color: #4a6359; }
+.connect-call-shell .call-page { max-width: 78rem; }
+.connect-call-lobby { max-width: 76rem; padding-top: clamp(1rem, 4vw, 3.25rem); }
+.connect-lobby-grid { display: grid; grid-template-columns: 1.05fr 1fr; gap: clamp(0.85rem, 3vw, 2.4rem); }
+.connect-call-hero {
+  display: flex;
+  align-items: flex-end;
+  min-width: 0;
+  min-height: 24rem;
+  border-radius: 1.25rem;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  background: radial-gradient(ellipse at 95% 0%, #286955 0%, transparent 56%), var(--connect-forest);
+  color: #f1faf3;
+}
+.connect-call-hero .connect-mark { width: 4rem; height: 4rem; box-shadow: inset 0 0 0 1px #a7e5cc75; }
+.connect-call-hero h1 { font: 720 clamp(2.15rem, 5.6vw, 4.1rem)/1.03 system-ui, sans-serif; margin: 1rem 0 0.65rem; letter-spacing: -0.065em; }
+.connect-call-hero p { color: #d2eee0; max-width: 35ch; margin-bottom: 0; }
+.connect-call-entry { display: grid; gap: 0.8rem; align-content: center; min-width: 0; }
+.connect-call-entry .card { border-color: var(--connect-line); }
+.connect-call-entry h2 { margin-bottom: 0.45rem; }
+.connect-call-entry .connect-primary { background: var(--connect-forest); }
+.connect-call-entry .connect-primary:hover { background: #082e25; }
+.connect-call-entry .notice { margin: 0; overflow-wrap: anywhere; }
+.connect-call-entry .connect-call-tip { margin: 0; font-size: 0.9rem; color: #4a6359; }
+.connect-call-shell .call-heading h1 { font: 710 clamp(1.65rem, 4.2vw, 3.05rem)/1.08 system-ui, sans-serif; letter-spacing: -0.045em; }
+.connect-call-shell .call-heading { margin-bottom: 1rem; flex-wrap: wrap; gap: 0.8rem; }
+.connect-call-shell .call-stage { background: #122d26; }
+.connect-call-shell .participant { background: #1e4035; min-height: clamp(17rem, 40vw, 32rem); }
+.connect-call-shell .call-invite {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 1rem;
+  padding: 0.85rem 1rem;
+  border-color: var(--connect-line);
+}
+.connect-call-shell .call-invite p { grid-column: 1 / -1; margin: 0; overflow-wrap: anywhere; }
+.connect-call-share { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+.connect-call-shell .call-bottom { grid-template-columns: 1fr; }
+.connect-call-footer { font-size: 0.88rem; padding-top: 0.45rem; color: #4a6359; }
+
+@media (max-width: 47rem) {
+  .connect-lobby-grid { grid-template-columns: 1fr; }
+  .connect-call-hero { min-height: initial; }
+  .connect-call-hero .connect-mark { width: 3rem; height: 3rem; }
+  .connect-call-shell .call-invite { grid-template-columns: 1fr; }
+  .connect-call-shell .participant { min-height: 11rem; }
+}
+
+@media (max-width: 51rem) {
+  .connect-call-shell .call-stage { min-height: 30rem; }
+  .connect-call-shell .local-participant { min-height: 0; }
+}
